@@ -59,6 +59,7 @@ jobs:
           haxelib install hmm --quiet
           haxelib install openfl 9.3.3 --quiet
           haxelib run hmm install --quiet
+          haxelib git extension-androidtools https://github.com/MAJigsaw77/extension-androidtools.git
 
       - name: Skip SScript setup mode
         run: echo 'oy9:showMacroty8:loopCosti25y10:includeAllfg' >> ~/settings.cocoa

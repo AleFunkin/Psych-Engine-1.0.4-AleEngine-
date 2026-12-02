@@ -72,6 +72,13 @@
 			"type":"haxelib",
 			"ref":"cbf91e2180fd2e374924fe74844086aab7891666",
 			"url":"https://gitlab.com/haxe-grig/grig.audio.git"
+		},
+		{
+            "name": "extension-androidtools",
+            "type": "git",
+            "dir": null,
+            "ref": "main",
+            "url": "https://github.com/MAJigsaw77/extension-androidtools"
 		}
 	]
 }

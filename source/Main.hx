@@ -1,6 +1,6 @@
 package;
 
-#if android
+#if (android)
 import android.content.Context;
 #end
 

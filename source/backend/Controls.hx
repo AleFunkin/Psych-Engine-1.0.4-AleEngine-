@@ -4,13 +4,6 @@ import flixel.input.gamepad.FlxGamepadButton;
 import flixel.input.gamepad.FlxGamepadInputID;
 import flixel.input.gamepad.mappings.FlxGamepadMapping;
 import flixel.input.keyboard.FlxKey;
-import flixel.input.actions.FlxActionInput;
-import flixel.input.actions.FlxAction;
-import flixel.input.actions.FlxActionInputDigital;
-import flixel.input.actions.FlxActionManager;
-import flixel.input.actions.FlxActionSet;
-import flixel.input.FlxInput.FlxInputState;
-import flixel.ui.FlxButton;
 #if mobile
 import mobile.flixel.FlxButton;
 import mobile.flixel.FlxHitbox;
@@ -101,7 +94,7 @@ class Controls
 		var result:Bool = (FlxG.keys.anyJustPressed(keyboardBinds[key]) == true);
 		if(result) controllerMode = false;
 
-		return result || _myGamepadJustPressed(gamepadBinds[key]) == true;
+		return result || _myGamepadJustPressed(gamepadBinds[key]) == true #if mobile || _mobileCheck(key, 0) #end;
 	}
 
 	public function pressed(key:String)
@@ -109,7 +102,7 @@ class Controls
 		var result:Bool = (FlxG.keys.anyPressed(keyboardBinds[key]) == true);
 		if(result) controllerMode = false;
 
-		return result || _myGamepadPressed(gamepadBinds[key]) == true;
+		return result || _myGamepadPressed(gamepadBinds[key]) == true #if mobile || _mobileCheck(key, 1) #end;
 	}
 
 	public function justReleased(key:String)
@@ -117,7 +110,7 @@ class Controls
 		var result:Bool = (FlxG.keys.anyJustReleased(keyboardBinds[key]) == true);
 		if(result) controllerMode = false;
 
-		return result || _myGamepadJustReleased(gamepadBinds[key]) == true;
+		return result || _myGamepadJustReleased(gamepadBinds[key]) == true #if mobile || _mobileCheck(key, 2) #end;
 	}
 
 	public var controllerMode:Bool = false;
@@ -168,147 +161,117 @@ class Controls
 	}
 
 	#if mobile
-	public var trackedInputsUI:Array<FlxActionInput> = [];
-	public var trackedInputsNOTES:Array<FlxActionInput> = [];
+	// Botones tactiles: cada boton queda ligado a una accion ('note_up', 'accept', etc.)
+	// y justPressed/pressed/justReleased los revisan junto con teclado y mando.
+	public var trackedInputsUI:Array<MobileInput> = [];
+	public var trackedInputsNOTES:Array<MobileInput> = [];
+	public var mobileInputs:Array<MobileInput> = [];
 
-	public function addButtonNOTES(action:FlxActionDigital, button:FlxButton, state:FlxInputState)
+	public function addButtonNOTES(key:String, button:FlxButton)
 	{
-		var input:FlxActionInputDigitalIFlxInput = new FlxActionInputDigitalIFlxInput(button, state);
+		if (button == null) return;
+		var input:MobileInput = new MobileInput(key, button);
 		trackedInputsNOTES.push(input);
-		action.add(input);
+		mobileInputs.push(input);
 	}
 
-	public function addButtonUI(action:FlxActionDigital, button:FlxButton, state:FlxInputState)
+	public function addButtonUI(key:String, button:FlxButton)
 	{
-		var input:FlxActionInputDigitalIFlxInput = new FlxActionInputDigitalIFlxInput(button, state);
+		if (button == null) return;
+		var input:MobileInput = new MobileInput(key, button);
 		trackedInputsUI.push(input);
-		action.add(input);
+		mobileInputs.push(input);
+	}
+
+	function _mobileCheck(key:String, state:Int):Bool
+	{
+		for (input in mobileInputs)
+		{
+			if (input.key != key || input.button == null || !input.button.exists) continue;
+
+			var result:Bool = switch (state)
+			{
+				case 0: input.button.justPressed;
+				case 1: input.button.pressed;
+				default: input.button.justReleased;
+			}
+			if (result)
+			{
+				// PlayState solo procesa las notas con controllerMode activo
+				controllerMode = true;
+				return true;
+			}
+		}
+		return false;
 	}
 
 	public function setHitBox(Hitbox:FlxHitbox)
 	{
-		inline forEachBound(Control.NOTE_UP, (action, state) -> addButtonNOTES(action, Hitbox.buttonUp, state));
-		inline forEachBound(Control.NOTE_DOWN, (action, state) -> addButtonNOTES(action, Hitbox.buttonDown, state));
-		inline forEachBound(Control.NOTE_LEFT, (action, state) -> addButtonNOTES(action, Hitbox.buttonLeft, state));
-		inline forEachBound(Control.NOTE_RIGHT, (action, state) -> addButtonNOTES(action, Hitbox.buttonRight, state));
+		addButtonNOTES('note_up', Hitbox.buttonUp);
+		addButtonNOTES('note_down', Hitbox.buttonDown);
+		addButtonNOTES('note_left', Hitbox.buttonLeft);
+		addButtonNOTES('note_right', Hitbox.buttonRight);
 	}
 
 	public function setVirtualPadUI(VirtualPad:FlxVirtualPad, DPad:FlxDPadMode, Action:FlxActionMode)
 	{
-		switch (DPad)
-		{
-			case UP_DOWN:
-				inline forEachBound(Control.UI_UP, (action, state) -> addButtonUI(action, VirtualPad.buttonUp, state));
-				inline forEachBound(Control.UI_DOWN, (action, state) -> addButtonUI(action, VirtualPad.buttonDown, state));
-			case LEFT_RIGHT:
-				inline forEachBound(Control.UI_LEFT, (action, state) -> addButtonUI(action, VirtualPad.buttonLeft, state));
-				inline forEachBound(Control.UI_RIGHT, (action, state) -> addButtonUI(action, VirtualPad.buttonRight, state));
-			case UP_LEFT_RIGHT:
-				inline forEachBound(Control.UI_UP, (action, state) -> addButtonUI(action, VirtualPad.buttonUp, state));
-				inline forEachBound(Control.UI_LEFT, (action, state) -> addButtonUI(action, VirtualPad.buttonLeft, state));
-				inline forEachBound(Control.UI_RIGHT, (action, state) -> addButtonUI(action, VirtualPad.buttonRight, state));
-			case LEFT_FULL | RIGHT_FULL:
-				inline forEachBound(Control.UI_UP, (action, state) -> addButtonUI(action, VirtualPad.buttonUp, state));
-				inline forEachBound(Control.UI_DOWN, (action, state) -> addButtonUI(action, VirtualPad.buttonDown, state));
-				inline forEachBound(Control.UI_LEFT, (action, state) -> addButtonUI(action, VirtualPad.buttonLeft, state));
-				inline forEachBound(Control.UI_RIGHT, (action, state) -> addButtonUI(action, VirtualPad.buttonRight, state));
-			case BOTH_FULL:
-				inline forEachBound(Control.UI_UP, (action, state) -> addButtonUI(action, VirtualPad.buttonUp, state));
-				inline forEachBound(Control.UI_DOWN, (action, state) -> addButtonUI(action, VirtualPad.buttonDown, state));
-				inline forEachBound(Control.UI_LEFT, (action, state) -> addButtonUI(action, VirtualPad.buttonLeft, state));
-				inline forEachBound(Control.UI_RIGHT, (action, state) -> addButtonUI(action, VirtualPad.buttonRight, state));
-				inline forEachBound(Control.UI_UP, (action, state) -> addButtonUI(action, VirtualPad.buttonUp2, state));
-				inline forEachBound(Control.UI_DOWN, (action, state) -> addButtonUI(action, VirtualPad.buttonDown2, state));
-				inline forEachBound(Control.UI_LEFT, (action, state) -> addButtonUI(action, VirtualPad.buttonLeft2, state));
-				inline forEachBound(Control.UI_RIGHT, (action, state) -> addButtonUI(action, VirtualPad.buttonRight2, state));
-			case NONE: // do nothing
-		}
-
-		switch (Action)
-		{
-			case A:
-				inline forEachBound(Control.ACCEPT, (action, state) -> addButtonUI(action, VirtualPad.buttonA, state));
-			case B:
-				inline forEachBound(Control.BACK, (action, state) -> addButtonUI(action, VirtualPad.buttonB, state));
-			case A_B | A_B_C | A_B_E | A_B_X_Y | A_B_C_X_Y | A_B_C_X_Y_Z | A_B_C_D_V_X_Y_Z:
-				inline forEachBound(Control.ACCEPT, (action, state) -> addButtonUI(action, VirtualPad.buttonA, state));
-				inline forEachBound(Control.BACK, (action, state) -> addButtonUI(action, VirtualPad.buttonB, state));
-			case NONE: // do nothing
-		}
+		_setVirtualPad(VirtualPad, DPad, Action, 'ui_', addButtonUI);
 	}
 
 	public function setVirtualPadNOTES(VirtualPad:FlxVirtualPad, DPad:FlxDPadMode, Action:FlxActionMode)
 	{
+		_setVirtualPad(VirtualPad, DPad, Action, 'note_', addButtonNOTES);
+	}
+
+	function _setVirtualPad(VirtualPad:FlxVirtualPad, DPad:FlxDPadMode, Action:FlxActionMode, prefix:String, addButton:(String, FlxButton) -> Void)
+	{
 		switch (DPad)
 		{
 			case UP_DOWN:
-				inline forEachBound(Control.NOTE_UP, (action, state) -> addButtonNOTES(action, VirtualPad.buttonUp, state));
-				inline forEachBound(Control.NOTE_DOWN, (action, state) -> addButtonNOTES(action, VirtualPad.buttonDown, state));
+				addButton(prefix + 'up', VirtualPad.buttonUp);
+				addButton(prefix + 'down', VirtualPad.buttonDown);
 			case LEFT_RIGHT:
-				inline forEachBound(Control.NOTE_LEFT, (action, state) -> addButtonNOTES(action, VirtualPad.buttonLeft, state));
-				inline forEachBound(Control.NOTE_RIGHT, (action, state) -> addButtonNOTES(action, VirtualPad.buttonRight, state));
+				addButton(prefix + 'left', VirtualPad.buttonLeft);
+				addButton(prefix + 'right', VirtualPad.buttonRight);
 			case UP_LEFT_RIGHT:
-				inline forEachBound(Control.NOTE_UP, (action, state) -> addButtonNOTES(action, VirtualPad.buttonUp, state));
-				inline forEachBound(Control.NOTE_LEFT, (action, state) -> addButtonNOTES(action, VirtualPad.buttonLeft, state));
-				inline forEachBound(Control.NOTE_RIGHT, (action, state) -> addButtonNOTES(action, VirtualPad.buttonRight, state));
+				addButton(prefix + 'up', VirtualPad.buttonUp);
+				addButton(prefix + 'left', VirtualPad.buttonLeft);
+				addButton(prefix + 'right', VirtualPad.buttonRight);
 			case LEFT_FULL | RIGHT_FULL:
-				inline forEachBound(Control.NOTE_UP, (action, state) -> addButtonNOTES(action, VirtualPad.buttonUp, state));
-				inline forEachBound(Control.NOTE_DOWN, (action, state) -> addButtonNOTES(action, VirtualPad.buttonDown, state));
-				inline forEachBound(Control.NOTE_LEFT, (action, state) -> addButtonNOTES(action, VirtualPad.buttonLeft, state));
-				inline forEachBound(Control.NOTE_RIGHT, (action, state) -> addButtonNOTES(action, VirtualPad.buttonRight, state));
+				addButton(prefix + 'up', VirtualPad.buttonUp);
+				addButton(prefix + 'down', VirtualPad.buttonDown);
+				addButton(prefix + 'left', VirtualPad.buttonLeft);
+				addButton(prefix + 'right', VirtualPad.buttonRight);
 			case BOTH_FULL:
-				inline forEachBound(Control.NOTE_UP, (action, state) -> addButtonNOTES(action, VirtualPad.buttonUp, state));
-				inline forEachBound(Control.NOTE_DOWN, (action, state) -> addButtonNOTES(action, VirtualPad.buttonDown, state));
-				inline forEachBound(Control.NOTE_LEFT, (action, state) -> addButtonNOTES(action, VirtualPad.buttonLeft, state));
-				inline forEachBound(Control.NOTE_RIGHT, (action, state) -> addButtonNOTES(action, VirtualPad.buttonRight, state));
-				inline forEachBound(Control.NOTE_UP, (action, state) -> addButtonNOTES(action, VirtualPad.buttonUp2, state));
-				inline forEachBound(Control.NOTE_DOWN, (action, state) -> addButtonNOTES(action, VirtualPad.buttonDown2, state));
-				inline forEachBound(Control.NOTE_LEFT, (action, state) -> addButtonNOTES(action, VirtualPad.buttonLeft2, state));
-				inline forEachBound(Control.NOTE_RIGHT, (action, state) -> addButtonNOTES(action, VirtualPad.buttonRight2, state));
-			case NONE: // do nothing
+				addButton(prefix + 'up', VirtualPad.buttonUp);
+				addButton(prefix + 'down', VirtualPad.buttonDown);
+				addButton(prefix + 'left', VirtualPad.buttonLeft);
+				addButton(prefix + 'right', VirtualPad.buttonRight);
+				addButton(prefix + 'up', VirtualPad.buttonUp2);
+				addButton(prefix + 'down', VirtualPad.buttonDown2);
+				addButton(prefix + 'left', VirtualPad.buttonLeft2);
+				addButton(prefix + 'right', VirtualPad.buttonRight2);
+			case NONE: // nada
 		}
 
 		switch (Action)
 		{
 			case A:
-				inline forEachBound(Control.ACCEPT, (action, state) -> addButtonNOTES(action, VirtualPad.buttonA, state));
+				addButton('accept', VirtualPad.buttonA);
 			case B:
-				inline forEachBound(Control.BACK, (action, state) -> addButtonNOTES(action, VirtualPad.buttonB, state));
-			case A_B | A_B_C | A_B_E | A_B_X_Y | A_B_C_X_Y | A_B_C_X_Y_Z | A_B_C_D_V_X_Y_Z:
-				inline forEachBound(Control.ACCEPT, (action, state) -> addButtonNOTES(action, VirtualPad.buttonA, state));
-				inline forEachBound(Control.BACK, (action, state) -> addButtonNOTES(action, VirtualPad.buttonB, state));
-			case NONE: // do nothing
+				addButton('back', VirtualPad.buttonB);
+			case A_B | A_B_C | A_B_C_X | A_B_E | A_B_X_Y | A_B_C_X_Y | A_B_C_X_Y_Z | A_B_C_D_V_X_Y_Z:
+				addButton('accept', VirtualPad.buttonA);
+				addButton('back', VirtualPad.buttonB);
+			case NONE: // nada
 		}
 	}
 
-	public function removeVirtualControlsInput(Tinputs:Array<FlxActionInput>)
+	public function removeVirtualControlsInput(Tinputs:Array<MobileInput>)
 	{
-		for (action in this.digitalActions)
-		{
-			var i = action.inputs.length;
-			while (i-- > 0)
-			{
-				var x = Tinputs.length;
-				while (x-- > 0)
-				{
-					if (Tinputs[x] == action.inputs[i])
-						action.remove(action.inputs[i]);
-				}
-			}
-		}
+		for (input in Tinputs)
+			mobileInputs.remove(input);
 	}
-	#end
-
-	#if mobile
-	public function bindKeys(control:Control, keys:Array<FlxKey>)
-	{
-		inline forEachBound(control, (action, state) -> addKeys(action, keys, state));
-	}
-
-	public function unbindKeys(control:Control, keys:Array<FlxKey>)
-	{
-		inline forEachBound(control, (action, _) -> removeKeys(action, keys));
-	}	
 	#end
 
 	// IGNORE THESE
@@ -319,3 +282,17 @@ class Controls
 		gamepadBinds = ClientPrefs.gamepadBinds;
 	}
 }
+
+#if mobile
+class MobileInput
+{
+	public var key:String;
+	public var button:FlxButton;
+
+	public function new(key:String, button:FlxButton)
+	{
+		this.key = key;
+		this.button = button;
+	}
+}
+#end

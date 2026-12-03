@@ -30,8 +30,8 @@ class MusicBeatState extends FlxState
 	#if mobile
 	var mobileControls:MobileControls;
 	var virtualPad:FlxVirtualPad;
-	var trackedInputsMobileControls:Array<FlxActionInput> = [];
-	var trackedInputsVirtualPad:Array<FlxActionInput> = [];
+	var trackedInputsMobileControls:Array<MobileInput> = [];
+	var trackedInputsVirtualPad:Array<MobileInput> = [];
 
 	public function addVirtualPad(DPad:FlxDPadMode, Action:FlxActionMode)
 	{

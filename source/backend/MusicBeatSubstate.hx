@@ -34,7 +34,7 @@ class MusicBeatSubstate extends FlxSubState
 
 	#if mobile
 	var virtualPad:FlxVirtualPad;
-	var trackedInputsVirtualPad:Array<FlxActionInput> = [];
+	var trackedInputsVirtualPad:Array<MobileInput> = [];
 
 	public function addVirtualPad(DPad:FlxDPadMode, Action:FlxActionMode)
 	{

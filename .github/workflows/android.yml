@@ -46,19 +46,19 @@ jobs:
         uses: actions/cache@v3
         with:
           # not caching the bin folder to prevent asset duplication and stuff like that
-          key: cache-build-android
+          key: cache-build-android-v2
           path: |
             .haxelib/
             export/release/android/haxe/
             export/release/android/obj/
           restore-keys: |
-            cache-build-android
+            cache-build-android-v2
 
       - name: Install Haxelib
         run: |
           haxelib install hmm --quiet
           haxelib install openfl 9.3.3 --quiet
-          haxelib run hmm install --quiet
+          yes | haxelib run hmm install --quiet
           haxelib git extension-androidtools https://github.com/MAJigsaw77/extension-androidtools.git
 
       - name: Skip SScript setup mode
@@ -93,3 +93,4 @@ jobs:
           name: AndroidBuild
           path: export/release/android/bin/app/build/outputs/apk/release/*.apk
           if-no-files-found: warn
+

@@ -185,7 +185,7 @@ class DialogueBoxPsych extends FlxSpriteGroup
 						skipDialogueThing();
 					}
 				}
-				else if(back || currentText >= dialogueList.dialogue.length) // back || currentText >= dialogueList.dialogue.length
+				else if(backButtonReleased || currentText >= dialogueList.dialogue.length)
 				{
 					dialogueEnded = true;
 					handleDialogueEndAnimations();

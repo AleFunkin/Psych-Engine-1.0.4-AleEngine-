@@ -24,7 +24,7 @@ jobs:
         id: setup-ndk
         uses: nttld/setup-ndk@v1
         with:
-          ndk-version: r27c
+          ndk-version: r21e
           add-to-path: false
 
       - name: Setup Java JDK
@@ -46,13 +46,13 @@ jobs:
         uses: actions/cache@v3
         with:
           # not caching the bin folder to prevent asset duplication and stuff like that
-          key: cache-build-android-v2
+          key: cache-build-android-v3
           path: |
             .haxelib/
             export/release/android/haxe/
             export/release/android/obj/
           restore-keys: |
-            cache-build-android-v2
+            cache-build-android-v3
 
       - name: Install Haxelib
         run: |
@@ -93,4 +93,3 @@ jobs:
           name: AndroidBuild
           path: export/release/android/bin/app/build/outputs/apk/release/*.apk
           if-no-files-found: warn
-

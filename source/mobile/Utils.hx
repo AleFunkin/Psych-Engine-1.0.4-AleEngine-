@@ -199,7 +199,7 @@ class Utils
         //#if mobile
         // are impossible create a directory internally because neededs be embed in the project
         //#else
-		if (!Util.existsLOL(path)) {
+		if (!existsLOL(path)) {
 			FileSystem.createDirectory(path);
 		}
         //#end
@@ -215,12 +215,12 @@ class Utils
         // are impossible delete a file internally because are embed in the project
         #else
 		if (Std.isOfType(path, String)) {
-			if (Util.existsLOL(path)) {
+			if (existsLOL(path)) {
 				FileSystem.deleteFile(path);
 			}
 		} else if (Std.isOfType(path, Array)) {
 			for (file in cast(path, Array<Dynamic>)) { // or can be: for (file in (cast path : Array<Dynamic>)) {
-				if (Util.existsLOL(file)) {
+				if (existsLOL(file)) {
 					FileSystem.deleteFile(file);
 				}
 			}

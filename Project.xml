@@ -47,7 +47,7 @@
 	</section>
 
 	<!--  Define for just desktop  -->
-	<haxedef name="MODS_FOR_DESKTOP" if="desktop" />
+	<haxedef name="MODS_FOR_DESKTOP" if="desktop || android" />
 
 	<!--  Define for just mobile  -->
 	<haxedef name="MODS_FOR_MOBILE" if="mobile" />

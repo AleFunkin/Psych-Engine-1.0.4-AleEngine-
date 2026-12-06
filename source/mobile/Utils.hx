@@ -194,7 +194,7 @@ class Utils
     }
 
 	//#if sys
-	private static function createDirectory(path:String):Void
+	public static function createDirectory(path:String):Void
     {
         //#if mobile
         // are impossible create a directory internally because neededs be embed in the project
@@ -228,7 +228,7 @@ class Utils
         #end
 	}
 
-	private static function saveContent(path:String, content:String):Void
+	public static function saveContent(path:String, content:String):Void
     {
         //#if mobile
         // are impossible save a content internally because are embeded in the project

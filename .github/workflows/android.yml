@@ -91,5 +91,5 @@ jobs:
         uses: actions/upload-artifact@main #v4
         with:
           name: AndroidBuild
-          path: export/release/android/bin/app/build/outputs/apk/release/*.apk
+          path: export/release/android/bin/app/build/outputs/apk/**/*.apk
           if-no-files-found: warn

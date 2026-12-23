@@ -241,10 +241,12 @@ class Main extends Sprite
 		#end
 		errMsg += "\n\n> Crash Handler written by: sqirra-rng";
 
-		if (!FileSystem.exists("./crash/"))
-			FileSystem.createDirectory("./crash/");
+		try {
+			if (!FileSystem.exists("./crash/"))
+				FileSystem.createDirectory("./crash/");
 
-		File.saveContent(path, errMsg + "\n");
+			File.saveContent(path, errMsg + "\n");
+		} catch(ex:Dynamic) {} // si no se puede guardar, igual se muestra el error
 
 		Sys.println(errMsg);
 		Sys.println("Crash dump saved in " + Path.normalize(path));

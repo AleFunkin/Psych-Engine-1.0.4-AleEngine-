@@ -163,9 +163,15 @@ class WeekData {
 	private static function getWeekFile(path:String):WeekFile {
 		var rawJson:String = null;
 		#if MODS_FOR_DESKTOP
+		// en android los archivos de assets/ van dentro del APK: no se leen con File, sino con Assets
 		if(mobile.Utils.exists(path)) {
+			rawJson = mobile.Utils.getText(path);
+		}
+		#if sys
+		else if(rawJson == null && sys.FileSystem.exists(path)) {
 			rawJson = File.getContent(path);
 		}
+		#end
 		#else
 		if(OpenFlAssets.exists(path)) {
 			rawJson = Assets.getText(path);

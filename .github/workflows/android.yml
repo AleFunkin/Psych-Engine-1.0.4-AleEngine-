@@ -46,13 +46,13 @@ jobs:
         uses: actions/cache@v3
         with:
           # not caching the bin folder to prevent asset duplication and stuff like that
-          key: cache-build-android-v3
+          # la clave cambia sola cuando cambia Project.xml o hmm.json (defines, versiones),
+          # asi nunca se mezclan archivos compilados con defines distintos
+          key: cache-build-android-${{ hashFiles('Project.xml', 'hmm.json') }}
           path: |
             .haxelib/
             export/release/android/haxe/
             export/release/android/obj/
-          restore-keys: |
-            cache-build-android-v3
 
       - name: Install Haxelib
         run: |
@@ -92,4 +92,4 @@ jobs:
         with:
           name: AndroidBuild
           path: export/release/android/bin/app/build/outputs/apk/**/*.apk
-          if-no-files-found: warn
+          if-no-files-found: error

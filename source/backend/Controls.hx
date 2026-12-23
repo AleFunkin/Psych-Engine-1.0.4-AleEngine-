@@ -265,6 +265,13 @@ class Controls
 				addButton('back', VirtualPad.buttonB);
 			case NONE: // nada
 		}
+
+		switch (Action)
+		{
+			case A_B_C_X | A_B_X_Y | A_B_C_X_Y | A_B_C_X_Y_Z | A_B_C_D_V_X_Y_Z:
+				addButton('reset', VirtualPad.buttonX);
+			default: // nada
+		}
 	}
 
 	public function removeVirtualControlsInput(Tinputs:Array<MobileInput>)

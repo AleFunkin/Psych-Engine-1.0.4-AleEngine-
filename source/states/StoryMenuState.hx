@@ -201,10 +201,10 @@ class StoryMenuState extends MusicBeatState
 
 	override function update(elapsed:Float)
 	{
-		var back = controls.BACK || virtualPad.buttonB.justPressed;
-		var accept = controls.ACCEPT || virtualPad.buttonA.justPressed;
-		var control = FlxG.keys.justPressed.CONTROL || virtualPad.buttonC.justPressed;
-		var reset = controls.RESET || virtualPad.buttonX.justPressed;
+		var back = controls.BACK #if mobile || (virtualPad != null && virtualPad.buttonB.justPressed) #end;
+		var accept = controls.ACCEPT #if mobile || (virtualPad != null && virtualPad.buttonA.justPressed) #end;
+		var control = FlxG.keys.justPressed.CONTROL #if mobile || (virtualPad != null && virtualPad.buttonC.justPressed) #end;
+		var reset = controls.RESET #if mobile || (virtualPad != null && virtualPad.buttonX.justPressed) #end;
 
 		if(WeekData.weeksList.length < 1)
 		{

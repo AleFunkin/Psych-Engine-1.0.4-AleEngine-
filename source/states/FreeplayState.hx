@@ -222,14 +222,14 @@ class FreeplayState extends MusicBeatState
 	var stopMusicPlay:Bool = false;
 	override function update(elapsed:Float)
 	{
-		var accept_a = controls.ACCEPT #if android || virtualPad.buttonA.justPressed #end;
-		var back_b = controls.BACK #if android || virtualPad.buttonB.justPressed #end;
-		var control_c = FlxG.keys.justPressed.CONTROL #if android || virtualPad.buttonC.justPressed #end;
-		var reset_x = controls.RESET #if android || virtualPad.buttonX.justPressed #end;
-		var space_y = FlxG.keys.justPressed.SPACE #if android || virtualPad.buttonY.justPressed #end;
-
 		if(WeekData.weeksList.length < 1)
 			return;
+
+		var accept_a = controls.ACCEPT #if android || (virtualPad != null && virtualPad.buttonA.justPressed) #end;
+		var back_b = controls.BACK #if android || (virtualPad != null && virtualPad.buttonB.justPressed) #end;
+		var control_c = FlxG.keys.justPressed.CONTROL #if android || (virtualPad != null && virtualPad.buttonC.justPressed) #end;
+		var reset_x = controls.RESET #if android || (virtualPad != null && virtualPad.buttonX.justPressed) #end;
+		var space_y = FlxG.keys.justPressed.SPACE #if android || (virtualPad != null && virtualPad.buttonY.justPressed) #end;
 
 		if (FlxG.sound.music.volume < 0.7)
 			FlxG.sound.music.volume += 0.5 * elapsed;

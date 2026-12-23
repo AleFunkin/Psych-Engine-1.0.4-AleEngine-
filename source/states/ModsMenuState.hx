@@ -174,6 +174,10 @@ class ModsMenuState extends MusicBeatState
 
 			FlxG.autoPause = false;
 			changeSelectedMod();
+			#if mobile
+			addVirtualPad(NONE, B);
+			addVirtualPadCamera();
+			#end
 			return super.create();
 		}
 		//

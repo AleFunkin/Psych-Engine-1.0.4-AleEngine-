@@ -137,6 +137,10 @@ class GameplayChangersSubstate extends MusicBeatSubstate
 
 		changeSelection();
 		reloadCheckboxes();
+		#if mobile
+		addVirtualPad(LEFT_FULL, A_B_X_Y);
+		addVirtualPadCamera();
+		#end
 	}
 
 	var nextAccept:Int = 5;

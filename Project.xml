@@ -81,6 +81,7 @@
 	
 	<!-- Turn on Crash Handler -->
 	<define name="CRASH_HANDLER" if="desktop release" />
+	<define name="CRASH_HANDLER" if="android" /> <!-- en Android muestra el error en pantalla; quitar cuando ya no haga falta -->
 
 	<!-- Assets -->
 	<assets path="assets/fonts" />

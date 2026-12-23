@@ -77,6 +77,10 @@ class Main extends Sprite
 		#elseif ios
 		Sys.setCwd(lime.system.System.applicationStorageDirectory);
 		#end*/
+		// en Android la carpeta actual es / (solo lectura), asi que usamos la carpeta de la app
+		#if android
+		Sys.setCwd(Path.addTrailingSlash(lime.system.System.applicationStorageDirectory));
+		#end
 		#if VIDEOS_ALLOWED
 		hxvlc.util.Handle.init(#if (hxvlc >= "1.8.0")  ['--no-lua'] #end);
 		#end

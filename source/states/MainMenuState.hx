@@ -94,8 +94,6 @@ class MainMenuState extends MusicBeatState
 			rightItem.x -= rightItem.width;
 		}
 
-		add(mobile.Utils.createWatermarkLeft("Port By Azeitona-x7"));
-
 		var psychVer:FlxText = new FlxText(12, FlxG.height - 44, 0, "AleFunkin Engine v" + psychEngineVersion, 12);
 		psychVer.scrollFactor.set();
 		psychVer.setFormat(Paths.font("vcr.ttf"), 16, FlxColor.WHITE, LEFT, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);

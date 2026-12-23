@@ -127,10 +127,6 @@ class MainMenuState extends MusicBeatState
 
 		FlxG.camera.follow(camFollow, null, 0.15);
 
-		#if mobile
-	  	addVirtualPad(LEFT_FULL, A_B_C);
-		addVirtualPadCamera();// idk
-	 	#end
 	}
 
 	function createMenuItem(name:String, x:Float, y:Float):FlxSprite
@@ -154,9 +150,9 @@ class MainMenuState extends MusicBeatState
 	override function update(elapsed:Float)
 	{
 		// base controls
-		var accept_a = controls.ACCEPT #if android || virtualPad.buttonA.justPressed #end;
-		var back_b = controls.BACK #if android || virtualPad.buttonB.justPressed #end;
-		var control_c = FlxG.keys.justPressed.CONTROL #if android || virtualPad.buttonC.justPressed #end;
+		var accept_a = controls.ACCEPT;
+		var back_b = controls.BACK;
+		var control_c = FlxG.keys.justPressed.CONTROL;
 		//var reset_x = controls.RESET #if android || virtualPad.buttonX.justPressed #end;
 		//var space_y = FlxG.keys.justPressed.SPACE #if android || virtualPad.buttonY.justPressed #end;
 

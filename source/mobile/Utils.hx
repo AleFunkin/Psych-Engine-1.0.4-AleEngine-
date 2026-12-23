@@ -233,7 +233,11 @@ class Utils
         //#if mobile
         // are impossible save a content internally because are embeded in the project
         //#else
-		File.saveContent(path, content);
+		try {
+			File.saveContent(path, content);
+		} catch(e:Dynamic) {
+			trace('No se pudo guardar ' + path + ': ' + e);
+		}
         //#end
 	}
 	//#end

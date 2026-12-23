@@ -7,7 +7,7 @@ class OptionsState extends MusicBeatState
 {
 	var options:Array<String> = [
 		'Note Colors',
-		'Controls',
+		#if !mobile 'Controls', #end
 		'Adjust Delay and Combo',
 		'Graphics',
 		'Visuals',
@@ -76,6 +76,10 @@ class OptionsState extends MusicBeatState
 		ClientPrefs.saveSettings();
 
 		super.create();
+		#if mobile
+		addVirtualPad(UP_DOWN, A_B);
+		addVirtualPadCamera();
+		#end
 	}
 
 	override function closeSubState()
@@ -134,4 +138,4 @@ class OptionsState extends MusicBeatState
 		ClientPrefs.loadPrefs();
 		super.destroy();
 	}
-}
+		}

@@ -7,6 +7,7 @@ import backend.Controls;
 import mobile.MobileControls;
 import mobile.flixel.FlxVirtualPad;
 import flixel.FlxCamera;
+import flixel.FlxSubState;
 import flixel.input.actions.FlxActionInput;
 import flixel.util.FlxDestroyUtil;
 #end
@@ -98,10 +99,40 @@ class MusicBeatState extends FlxState
 	{
 		if (virtualPad != null)
 		{
+			// super.create() reinicia las camaras (initPsychCamera): si el pad se crea antes,
+			// su camara se borraba y los botones no aparecian. Se inicializa antes de crearla.
+			if (!_psychCameraInitialized) initPsychCamera();
+
 			var camControls:FlxCamera = new FlxCamera();
 			FlxG.cameras.add(camControls, DefaultDrawTarget);
 			camControls.bgColor.alpha = 0;
 			virtualPad.cameras = [camControls];
+		}
+	}
+	#end
+
+	#if mobile
+	var padSuspendido:Bool = false;
+
+	// mientras hay un substate encima, los botones del estado de abajo no deben contar
+	override function openSubState(SubState:FlxSubState)
+	{
+		if (virtualPad != null && !padSuspendido && trackedInputsVirtualPad.length > 0)
+		{
+			controls.removeVirtualControlsInput(trackedInputsVirtualPad);
+			padSuspendido = true;
+		}
+		super.openSubState(SubState);
+	}
+
+	override function closeSubState()
+	{
+		super.closeSubState();
+		if (padSuspendido)
+		{
+			for (input in trackedInputsVirtualPad)
+				controls.mobileInputs.push(input);
+			padSuspendido = false;
 		}
 	}
 	#end

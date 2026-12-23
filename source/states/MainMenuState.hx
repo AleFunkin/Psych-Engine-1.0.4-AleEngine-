@@ -371,6 +371,10 @@ class MainMenuState extends MusicBeatState
 			item.centerOffsets();
 		}
 
+		// sin logros no existe el item izquierdo: se vuelve a la columna central
+		if (curColumn == LEFT && leftItem == null) curColumn = CENTER;
+		if (curColumn == RIGHT && rightItem == null) curColumn = CENTER;
+
 		var selectedItem:FlxSprite;
 		switch(curColumn)
 		{

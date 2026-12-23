@@ -122,12 +122,15 @@ class MusicBeatState extends FlxState
 			controls.removeVirtualControlsInput(trackedInputsVirtualPad);
 			padSuspendido = true;
 		}
+		// el substate trae su propio pad: se oculta el del estado para que no salgan repetidos
+		if (virtualPad != null) virtualPad.visible = false;
 		super.openSubState(SubState);
 	}
 
 	override function closeSubState()
 	{
 		super.closeSubState();
+		if (virtualPad != null) virtualPad.visible = true;
 		if (padSuspendido)
 		{
 			for (input in trackedInputsVirtualPad)

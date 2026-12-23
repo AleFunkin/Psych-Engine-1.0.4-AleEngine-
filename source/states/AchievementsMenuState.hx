@@ -122,7 +122,7 @@ class AchievementsMenuState extends MusicBeatState
 		
 		_changeSelection();
 		#if mobile
-    	addVirtualPad(UP_DOWN, A_B);
+    	addVirtualPad(LEFT_FULL, A_B);
 		addVirtualPadCamera(); // for camera moves with the buttons (idk)
     	#end
 		super.create();

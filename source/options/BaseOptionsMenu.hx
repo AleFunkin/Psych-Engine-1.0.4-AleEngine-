@@ -103,6 +103,10 @@ class BaseOptionsMenu extends MusicBeatSubstate
 
 		changeSelection();
 		reloadCheckboxes();
+		#if mobile
+		addVirtualPad(LEFT_FULL, A_B_X_Y);
+		addVirtualPadCamera();
+		#end
 	}
 
 	public function addOption(option:Option) {

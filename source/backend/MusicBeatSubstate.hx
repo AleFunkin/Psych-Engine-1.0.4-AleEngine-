@@ -34,6 +34,7 @@ class MusicBeatSubstate extends FlxSubState
 
 	#if mobile
 	var virtualPad:FlxVirtualPad;
+	var camaraPad:FlxCamera = null;
 	var trackedInputsVirtualPad:Array<MobileInput> = [];
 
 	public function addVirtualPad(DPad:FlxDPadMode, Action:FlxActionMode)
@@ -66,6 +67,7 @@ class MusicBeatSubstate extends FlxSubState
 			FlxG.cameras.add(camControls, DefaultDrawTarget);
 			camControls.bgColor.alpha = 0;
 			virtualPad.cameras = [camControls];
+			camaraPad = camControls;
 		}
 	}
 	#end
@@ -82,6 +84,10 @@ class MusicBeatSubstate extends FlxSubState
 		#if mobile
 		if (virtualPad != null)
 			virtualPad = FlxDestroyUtil.destroy(virtualPad);
+		// la camara del pad se quitaba nunca y se acumulaba una por cada substate abierto
+		if (camaraPad != null && FlxG.cameras.list.contains(camaraPad))
+			FlxG.cameras.remove(camaraPad, true);
+		camaraPad = null;
 		#end
 	}
 

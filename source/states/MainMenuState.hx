@@ -96,7 +96,7 @@ class MainMenuState extends MusicBeatState
 
 		#if android
 		// diagnostico temporal: si la app se cerro sola la vez anterior, se muestra el motivo
-		if (mobile.RegistroCrash.texto != null)
+		if (mobile.CrashLog.texto != null)
 		{
 			var fallo:FlxText = new FlxText(0, 0, FlxG.width, "LA APP SE CERRO LA VEZ ANTERIOR:\n" + mobile.RegistroCrash.texto, 11);
 			fallo.scrollFactor.set();

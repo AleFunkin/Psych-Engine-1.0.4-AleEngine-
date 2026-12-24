@@ -98,12 +98,12 @@ class MainMenuState extends MusicBeatState
 		// diagnostico temporal: si la app se cerro sola la vez anterior, se muestra el motivo
 		if (mobile.CrashLog.texto != null)
 		{
-			var fallo:FlxText = new FlxText(0, 0, FlxG.width, "LA APP SE CERRO LA VEZ ANTERIOR:\n" + mobile.RegistroCrash.texto, 11);
+			var fallo:FlxText = new FlxText(0, 0, FlxG.width, "LA APP SE CERRO LA VEZ ANTERIOR:\n" + mobile.CrashLog.texto, 11);
 			fallo.scrollFactor.set();
 			fallo.color = FlxColor.WHITE;
 			fallo.setBorderStyle(FlxTextBorderStyle.OUTLINE, FlxColor.BLACK, 2);
 			add(fallo);
-			mobile.RegistroCrash.texto = null;
+			mobile.CrashLog.texto = null;
 			FlxTween.tween(fallo, {alpha: 0}, 2, {startDelay: 45, onComplete: function(_) fallo.destroy()});
 		}
 		#end

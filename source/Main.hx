@@ -80,6 +80,7 @@ class Main extends Sprite
 		// en Android la carpeta actual es / (solo lectura), asi que usamos la carpeta de la app
 		#if android
 		Sys.setCwd(Path.addTrailingSlash(lime.system.System.applicationStorageDirectory));
+		mobile.RegistroCrash.leer();
 		#end
 		#if VIDEOS_ALLOWED
 		hxvlc.util.Handle.init(#if (hxvlc >= "1.8.0")  ['--no-lua'] #end);

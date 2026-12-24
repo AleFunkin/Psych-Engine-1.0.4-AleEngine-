@@ -122,27 +122,44 @@ class MusicBeatState extends FlxState
 			controls.removeVirtualControlsInput(trackedInputsVirtualPad);
 			padSuspendido = true;
 		}
+		if (temporizadorPad != null) { temporizadorPad.cancel(); temporizadorPad = null; }
 		// el substate trae su propio pad: se oculta el del estado para que no salgan repetidos
 		if (virtualPad != null) virtualPad.visible = false;
 		super.openSubState(SubState);
 	}
 
+	var temporizadorPad:flixel.util.FlxTimer = null;
+
 	override function closeSubState()
 	{
 		super.closeSubState();
-		if (virtualPad != null) virtualPad.visible = true;
+		// el pad del estado vuelve un instante despues: si no, el mismo toque en B
+		// que cierra el substate tambien contaria como B en el estado (y saldria al menu)
 		if (padSuspendido)
 		{
-			for (input in trackedInputsVirtualPad)
-				controls.mobileInputs.push(input);
-			padSuspendido = false;
+			if (temporizadorPad != null) temporizadorPad.cancel();
+			temporizadorPad = new flixel.util.FlxTimer().start(0.25, function(_)
+			{
+				temporizadorPad = null;
+				if (virtualPad != null) virtualPad.visible = true;
+				if (padSuspendido)
+				{
+					for (input in trackedInputsVirtualPad)
+						controls.mobileInputs.push(input);
+					padSuspendido = false;
+				}
+			});
 		}
+		else if (virtualPad != null)
+			virtualPad.visible = true;
 	}
 	#end
 
 	override function destroy()
 	{
 		#if mobile
+		if (temporizadorPad != null) temporizadorPad.cancel();
+		if (padSuspendido) padSuspendido = false; // sus inputs ya estan fuera de controls
 		if (trackedInputsMobileControls.length > 0)
 			controls.removeVirtualControlsInput(trackedInputsMobileControls);
 

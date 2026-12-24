@@ -94,6 +94,20 @@ class MainMenuState extends MusicBeatState
 			rightItem.x -= rightItem.width;
 		}
 
+		#if android
+		// diagnostico temporal: si la app se cerro sola la vez anterior, se muestra el motivo
+		if (mobile.RegistroCrash.texto != null)
+		{
+			var fallo:FlxText = new FlxText(0, 0, FlxG.width, "LA APP SE CERRO LA VEZ ANTERIOR:\n" + mobile.RegistroCrash.texto, 11);
+			fallo.scrollFactor.set();
+			fallo.color = FlxColor.WHITE;
+			fallo.setBorderStyle(FlxTextBorderStyle.OUTLINE, FlxColor.BLACK, 2);
+			add(fallo);
+			mobile.RegistroCrash.texto = null;
+			FlxTween.tween(fallo, {alpha: 0}, 2, {startDelay: 45, onComplete: function(_) fallo.destroy()});
+		}
+		#end
+
 		var psychVer:FlxText = new FlxText(12, FlxG.height - 44, 0, "AleFunkin Engine v" + psychEngineVersion, 12);
 		psychVer.scrollFactor.set();
 		psychVer.setFormat(Paths.font("vcr.ttf"), 16, FlxColor.WHITE, LEFT, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
@@ -361,7 +375,7 @@ class MainMenuState extends MusicBeatState
 
 	function changeItem(change:Int = 0)
 	{
-		if(change != 0) curColumn = CENTER;
+		if(change != 0) curColumn = LEFT;
 		curSelected = FlxMath.wrap(curSelected + change, 0, optionShit.length - 1);
 		FlxG.sound.play(Paths.sound('scrollMenu'));
 
